@@ -2,8 +2,10 @@ package user
 
 import (
 	"context"
+	"strings"
 
 	"github.com/crossplane/upjet/v2/pkg/config"
+	"github.com/hashicorp/terraform-plugin-sdk/v2/terraform"
 	"github.com/keycloak/terraform-provider-keycloak/keycloak"
 
 	"github.com/crossplane-contrib/provider-keycloak/config/common"
@@ -22,6 +24,11 @@ func Configure(p *config.Provider) {
 			IgnoredFields: []string{"required_actions", "initial_password.value", "initial_password.value", "initial_password.temporary"},
 		}
 
+		// required_actions is not late-initialized (see above), so when it is
+		// unset in spec.forProvider the plan would remove every action Keycloak
+		// reports as pending: the resource is never up to date and gets
+		// reconciled in a tight loop. Only diff it when it is set in spec.
+		r.TerraformCustomDiff = requiredActionsCustomDiff
 	})
 
 	p.AddResourceConfigurator("keycloak_user_groups", func(r *config.Resource) {
@@ -131,6 +138,21 @@ func Configure(p *config.Provider) {
 	p.AddResourceConfigurator("keycloak_custom_user_federation", func(r *config.Resource) {
 		r.ShortGroup = shortGroup
 	})
+}
+
+func requiredActionsCustomDiff(diff *terraform.InstanceDiff, _ *terraform.InstanceState, cfg *terraform.ResourceConfig) (*terraform.InstanceDiff, error) {
+	if diff == nil || cfg == nil {
+		return diff, nil
+	}
+	if _, ok := cfg.Raw["required_actions"]; ok {
+		return diff, nil
+	}
+	for k := range diff.Attributes {
+		if strings.HasPrefix(k, "required_actions.") {
+			delete(diff.Attributes, k)
+		}
+	}
+	return diff, nil
 }
 
 var userIdentifyingPropertiesLookup = lookup.IdentifyingPropertiesLookupConfig{
