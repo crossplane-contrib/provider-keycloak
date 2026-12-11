@@ -156,9 +156,17 @@ func tryGetBool(m map[string]any, key string, defaultValue bool) bool {
 }
 
 func tryGetInt(m map[string]any, key string, defaultValue int) int {
-	value, ok := m[key]
-	if ok {
-		return value.(int)
+	if value, ok := m[key]; ok {
+		switch v := value.(type) {
+		case int:
+			return v
+		case float64:
+			return int(v)
+		case string:
+			if n, err := strconv.Atoi(v); err == nil {
+				return n
+			}
+		}
 	}
 	return defaultValue
 }
