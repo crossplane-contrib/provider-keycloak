@@ -148,8 +148,11 @@ download-tf-provider-platform:
 	@rm $(TERRAFORM_WORKDIR)/$(TERRAFORM_FILE_MIRROR_REPO)/$(TERRAFORM_PROVIDER_SOURCE)/$(TERRAFORM_PROVIDER_VERSION)/${PLATFORM}/terraform.zip
 
 pull-docs:
-	@if [ ! -d "$(WORK_DIR)/$(TERRAFORM_PROVIDER_SOURCE)" ]; then \
-  		mkdir -p "$(WORK_DIR)/$(TERRAFORM_PROVIDER_SOURCE)" && \
+	@# Check for .git, not the directory: after a failed clone, git -C on the leftover
+	@# directory would apply the sparse-checkout below to this repository instead.
+	@if [ ! -d "$(WORK_DIR)/$(TERRAFORM_PROVIDER_SOURCE)/.git" ]; then \
+		rm -rf "$(WORK_DIR)/$(TERRAFORM_PROVIDER_SOURCE)" && \
+		mkdir -p "$(WORK_DIR)/$(TERRAFORM_PROVIDER_SOURCE)" && \
 		git clone -c advice.detachedHead=false --depth 1 --filter=blob:none --branch "v$(TERRAFORM_PROVIDER_VERSION)" --sparse "$(TERRAFORM_PROVIDER_REPO)" "$(WORK_DIR)/$(TERRAFORM_PROVIDER_SOURCE)"; \
 	fi
 	@git -C "$(WORK_DIR)/$(TERRAFORM_PROVIDER_SOURCE)" sparse-checkout set "$(TERRAFORM_DOCS_PATH)"
@@ -504,5 +507,9 @@ docs-gen:
 docs-freshness-check:
 	@echo "==> checking llms.txt freshness"
 	@bash docs/scripts/gen-llms.sh --check
+
+# gen-llms.sh orders pages with sort, whose collation follows the locale: en_US
+# ignores the underscore of _index.md, C does not. Pin C so the output matches CI.
+docs-gen docs-freshness-check: export LC_ALL := C
 
 .PHONY: docs-gen docs-freshness-check
