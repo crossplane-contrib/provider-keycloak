@@ -8,8 +8,11 @@ import (
 	"context"
 	"fmt"
 	"io"
+	"maps"
 	"os"
 	"path/filepath"
+	"slices"
+	"strings"
 	"time"
 
 	"github.com/alecthomas/kingpin/v2"
@@ -25,11 +28,15 @@ import (
 	tjcontroller "github.com/crossplane/upjet/v2/pkg/controller"
 	"github.com/crossplane/upjet/v2/pkg/controller/conversion"
 	authv1 "k8s.io/api/authorization/v1"
+	corev1 "k8s.io/api/core/v1"
 	apiextensionsv1 "k8s.io/apiextensions-apiserver/pkg/apis/apiextensions/v1"
+	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
+	"k8s.io/apimachinery/pkg/runtime"
 	"k8s.io/apimachinery/pkg/runtime/schema"
 	"k8s.io/client-go/tools/leaderelection/resourcelock"
 	ctrl "sigs.k8s.io/controller-runtime"
 	"sigs.k8s.io/controller-runtime/pkg/cache"
+	"sigs.k8s.io/controller-runtime/pkg/client"
 	ctrlconfig "sigs.k8s.io/controller-runtime/pkg/config"
 	"sigs.k8s.io/controller-runtime/pkg/log/zap"
 	"sigs.k8s.io/controller-runtime/pkg/manager"
@@ -79,6 +86,8 @@ func main() {
 		keycloakClientPoolSize  = app.Flag("keycloak-client-pool-size", "The maximum number of Keycloak client connections created per provider configuration to serve concurrent operations safely.").Default("5").Int()
 		webhookPort             = app.Flag("webhook-port", "The port the webhook listens on").Default("9443").Envar("WEBHOOK_PORT").Int()
 		metricsBindAddress      = app.Flag("metrics-bind-address", "The address the metrics server listens on").Default(":8080").Envar("METRICS_BIND_ADDRESS").String()
+		pprofBindAddress        = app.Flag("pprof-bind-address", "The address the pprof profiling server listens on, such as :8083. Empty disables profiling.").Default("").Envar("PPROF_BIND_ADDRESS").String()
+		enableSecretCache       = app.Flag("enable-secret-cache", "Cache Secrets with a cluster-wide informer. Disabling it reads Secrets straight from the API server, trading memory for API server requests.").Default("true").Envar("ENABLE_SECRET_CACHE").Bool()
 
 		enableManagementPolicies = app.Flag("enable-management-policies", "Enable support for Management Policies.").Default("true").Envar("ENABLE_MANAGEMENT_POLICIES").Bool()
 
@@ -146,6 +155,30 @@ func main() {
 		}
 	}
 
+	// The scheme must be fully populated before ctrl.NewManager runs: the CRD
+	// cache transform below resolves its ByObject key's GVK when the manager is
+	// built. Only the core type the provider reads (Secret, for credentials) is
+	// registered instead of the whole client-go scheme, so nothing starts
+	// informers for core types the provider never needs.
+	scheme := runtime.NewScheme()
+	scheme.AddKnownTypes(corev1.SchemeGroupVersion, &corev1.Secret{}, &corev1.SecretList{})
+	metav1.AddToGroupVersion(scheme, corev1.SchemeGroupVersion)
+	kingpin.FatalIfError(apisCluster.AddToScheme(scheme), "Cannot add cluster scoped Keycloak APIs to scheme")
+	kingpin.FatalIfError(apisNamespaced.AddToScheme(scheme), "Cannot add namespace scoped Keycloak APIs to scheme")
+	kingpin.FatalIfError(resolverapis.BuildScheme(apisCluster.AddToSchemes), "Cannot register cluster scoped APIs with the API resolver's runtime scheme")
+	kingpin.FatalIfError(resolverapis.BuildScheme(apisNamespaced.AddToSchemes), "Cannot register namespace scoped APIs with the API resolver's runtime scheme")
+	kingpin.FatalIfError(apiextensionsv1.AddToScheme(scheme), "Cannot add api-extensions APIs to scheme")
+	kingpin.FatalIfError(authv1.AddToScheme(scheme), "Cannot add authorization APIs to scheme")
+
+	// Without the Secret cache, the first Secret read no longer starts an
+	// informer holding every Secret of the cluster in memory.
+	var clientOpts client.Options
+	if !*enableSecretCache {
+		clientOpts = client.Options{
+			Cache: &client.CacheOptions{DisableFor: []client.Object{&corev1.Secret{}}},
+		}
+	}
+
 	// LimitRESTConfig raises the client-go rate limits (QPS 5, burst 10 by
 	// default), which cannot serve the initial list/watch storm of the
 	// informers for all managed resource kinds within the cache sync timeout.
@@ -153,12 +186,25 @@ func main() {
 		// Persist resolved references with JSON merge patches instead of
 		// server-side apply, which prunes spec fields resolved in earlier
 		// reconciles (see internal/clients/refpatch).
+		Scheme:           scheme,
 		NewClient:        refpatch.NewClientFunc(nil),
+		Client:           clientOpts,
 		LeaderElection:   *leaderElection,
 		LeaderElectionID: "crossplane-leader-election-provider-keycloak",
 		Cache: cache.Options{
-			SyncPeriod: syncPeriod,
+			SyncPeriod:       syncPeriod,
+			DefaultTransform: cache.TransformStripManagedFields(),
+			// The SafeStart CRD gate only needs the GVK and the Established
+			// condition of the cached CRDs, so their OpenAPI schemas are dropped.
+			// Never Update() a CRD read from this cache: it would persist the
+			// stripped object.
+			ByObject: map[client.Object]cache.ByObject{
+				&apiextensionsv1.CustomResourceDefinition{}: {
+					Transform: customresourcesgate.TransformStripCRDSchema,
+				},
+			},
 		},
+		PprofBindAddress: *pprofBindAddress,
 		Controller: ctrlconfig.Controller{
 			CacheSyncTimeout: *cacheSyncTimeout,
 		},
@@ -175,12 +221,6 @@ func main() {
 		RenewDeadline:              func() *time.Duration { d := 50 * time.Second; return &d }(),
 	})
 	kingpin.FatalIfError(err, "Cannot create controller manager")
-	kingpin.FatalIfError(apisCluster.AddToScheme(mgr.GetScheme()), "Cannot add Keycloak APIs to scheme")
-	kingpin.FatalIfError(resolverapis.BuildScheme(apisCluster.AddToSchemes), "Cannot register cluster scoped APIs with the API resolver's runtime scheme")
-
-	kingpin.FatalIfError(apisNamespaced.AddToScheme(mgr.GetScheme()), "Cannot add Keycloak APIs to scheme")
-	kingpin.FatalIfError(resolverapis.BuildScheme(apisNamespaced.AddToSchemes), "Cannot register namespace scoped APIs with the API resolver's runtime scheme")
-	kingpin.FatalIfError(apiextensionsv1.AddToScheme(mgr.GetScheme()), "Cannot add api-extensions APIs to scheme")
 
 	metricRecorder := managed.NewMRMetricRecorder()
 	stateMetrics := statemetrics.NewMRStateMetrics()
@@ -193,10 +233,15 @@ func main() {
 	providerNamespaced, err := config.GetProviderNamespaced(false)
 	kingpin.FatalIfError(err, "Cannot initialize the namespaced provider configuration")
 	featureFlags := &feature.Flags{}
+	// Both scopes share one limiter and one operation store:
+	// --max-reconcile-rate is the rate of the whole provider.
+	globalRateLimiter := ratelimiter.NewGlobal(*maxReconcileRate)
+	setupFn := clients.TerraformSetupBuilder(*keycloakClientPoolSize)
+	otStore := tjcontroller.NewOperationStore(log)
 	optsCluster := tjcontroller.Options{
 		Options: xpcontroller.Options{
 			Logger:                  log,
-			GlobalRateLimiter:       ratelimiter.NewGlobal(*maxReconcileRate),
+			GlobalRateLimiter:       globalRateLimiter,
 			PollInterval:            *pollInterval,
 			MaxConcurrentReconciles: *maxConcurrentReconciles,
 			Features:                featureFlags,
@@ -207,14 +252,14 @@ func main() {
 			},
 		},
 		Provider:              providerCluster,
-		SetupFn:               clients.TerraformSetupBuilder(*keycloakClientPoolSize),
+		SetupFn:               setupFn,
 		PollJitter:            pollJitter,
-		OperationTrackerStore: tjcontroller.NewOperationStore(log),
+		OperationTrackerStore: otStore,
 	}
 	optsNamespaced := tjcontroller.Options{
 		Options: xpcontroller.Options{
 			Logger:                  log,
-			GlobalRateLimiter:       ratelimiter.NewGlobal(*maxReconcileRate),
+			GlobalRateLimiter:       globalRateLimiter,
 			PollInterval:            *pollInterval,
 			MaxConcurrentReconciles: *maxConcurrentReconciles,
 			Features:                featureFlags,
@@ -225,9 +270,9 @@ func main() {
 			},
 		},
 		Provider:              providerNamespaced,
-		SetupFn:               clients.TerraformSetupBuilder(*keycloakClientPoolSize),
+		SetupFn:               setupFn,
 		PollJitter:            pollJitter,
-		OperationTrackerStore: tjcontroller.NewOperationStore(log),
+		OperationTrackerStore: otStore,
 	}
 
 	if *enableManagementPolicies {
@@ -246,7 +291,11 @@ func main() {
 		crdGate := new(gate.Gate[schema.GroupVersionKind])
 		optsCluster.Gate = crdGate
 		optsNamespaced.Gate = crdGate
-		kingpin.FatalIfError(customresourcesgate.Setup(mgr, optsNamespaced.Options), "Cannot setup CRD gate")
+		// Groups only filters which CRDs the gate reconciles; the informer
+		// still watches every CRD of the cluster.
+		gateOpts := optsNamespaced.Options
+		gateOpts.Groups = providerGroups(scheme, providerCluster.RootGroup, providerNamespaced.RootGroup)
+		kingpin.FatalIfError(customresourcesgate.Setup(mgr, gateOpts), "Cannot setup CRD gate")
 		kingpin.FatalIfError(controllerCluster.SetupGated(cmgr, optsCluster), "Cannot setup Keycloak controllers")
 		kingpin.FatalIfError(controllerNamespaced.SetupGated(cmgr, optsNamespaced), "Cannot setup Keycloak controllers")
 	} else {
@@ -270,11 +319,22 @@ func main() {
 	kingpin.FatalIfError(mgr.Start(ctrl.SetupSignalHandler()), "Cannot start controller manager")
 }
 
+// providerGroups returns the API groups registered in s that are a root group
+// or one of its sub-groups, so the CRD gate ignores unrelated CRDs.
+func providerGroups(s *runtime.Scheme, roots ...string) []string {
+	set := map[string]struct{}{}
+	for gvk := range s.AllKnownTypes() {
+		for _, root := range roots {
+			if gvk.Group == root || strings.HasSuffix(gvk.Group, "."+root) {
+				set[gvk.Group] = struct{}{}
+			}
+		}
+	}
+	return slices.Sorted(maps.Keys(set))
+}
+
 func canWatchCRD(mgr manager.Manager) (bool, error) {
 	ctx := context.Background()
-	if err := authv1.AddToScheme(mgr.GetScheme()); err != nil {
-		return false, err
-	}
 	verbs := []string{"get", "list", "watch"}
 	for _, verb := range verbs {
 		sar := &authv1.SelfSubjectAccessReview{
