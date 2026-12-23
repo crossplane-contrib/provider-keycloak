@@ -118,7 +118,7 @@ spec:
                     type: object
                   clientSecretSecretRef:
                     description: |-
-                      The client or client secret registered within the identity provider. This field is able to obtain its value from vault, use $${vault.ID} format.
+                      The client or client secret registered within the identity provider. This field is able to obtain its value from vault, use $${vault.ID} format. Required without client_secret_wo and client_secret_wo_version.
                       The client secret registered with the Facebook identity provider.
                     properties:
                       key:
@@ -135,6 +135,30 @@ spec:
                     - name
                     - namespace
                     type: object
+                  clientSecretWoSecretRef:
+                    description: |-
+                      The client secret as a write-only argument. Required with client_secret_wo_version.
+                      Client Secret as write-only argument
+                    properties:
+                      key:
+                        description: The key to select.
+                        type: string
+                      name:
+                        description: Name of the secret.
+                        type: string
+                      namespace:
+                        description: Namespace of the secret.
+                        type: string
+                    required:
+                    - key
+                    - name
+                    - namespace
+                    type: object
+                  clientSecretWoVersion:
+                    description: |-
+                      The version of client_secret_wo. Keycloak only receives client_secret_wo when the resource is created and when this value changes, so change it to rotate the secret. The value is stored in state. Required with client_secret_wo.
+                      Version of the Client secret write-only argument
+                    type: string
                   defaultScopes:
                     description: |-
                       The scopes to be sent when asking for authorization. It can be a space-separated list of scopes. Defaults to openid profile email.
@@ -515,7 +539,7 @@ spec:
                     type: object
                   clientSecretSecretRef:
                     description: |-
-                      The client or client secret registered within the identity provider. This field is able to obtain its value from vault, use $${vault.ID} format.
+                      The client or client secret registered within the identity provider. This field is able to obtain its value from vault, use $${vault.ID} format. Required without client_secret_wo and client_secret_wo_version.
                       The client secret registered with the Facebook identity provider.
                     properties:
                       key:
@@ -532,6 +556,30 @@ spec:
                     - name
                     - namespace
                     type: object
+                  clientSecretWoSecretRef:
+                    description: |-
+                      The client secret as a write-only argument. Required with client_secret_wo_version.
+                      Client Secret as write-only argument
+                    properties:
+                      key:
+                        description: The key to select.
+                        type: string
+                      name:
+                        description: Name of the secret.
+                        type: string
+                      namespace:
+                        description: Namespace of the secret.
+                        type: string
+                    required:
+                    - key
+                    - name
+                    - namespace
+                    type: object
+                  clientSecretWoVersion:
+                    description: |-
+                      The version of client_secret_wo. Keycloak only receives client_secret_wo when the resource is created and when this value changes, so change it to rotate the secret. The value is stored in state. Required with client_secret_wo.
+                      Version of the Client secret write-only argument
+                    type: string
                   defaultScopes:
                     description: |-
                       The scopes to be sent when asking for authorization. It can be a space-separated list of scopes. Defaults to openid profile email.
@@ -856,7 +904,6 @@ spec:
                     type: boolean
                 required:
                 - clientIdSecretRef
-                - clientSecretSecretRef
                 type: object
               managementPolicies:
                 default:
@@ -948,9 +995,6 @@ spec:
             - message: spec.forProvider.clientIdSecretRef is a required parameter
               rule: '!(''*'' in self.managementPolicies || ''Create'' in self.managementPolicies
                 || ''Update'' in self.managementPolicies) || has(self.forProvider.clientIdSecretRef)'
-            - message: spec.forProvider.clientSecretSecretRef is a required parameter
-              rule: '!(''*'' in self.managementPolicies || ''Create'' in self.managementPolicies
-                || ''Update'' in self.managementPolicies) || has(self.forProvider.clientSecretSecretRef)'
           status:
             description: FacebookIdentityProviderStatus defines the observed state
               of FacebookIdentityProvider.
@@ -980,6 +1024,11 @@ spec:
                   authenticateByDefault:
                     description: Enable/disable authenticate users by default.
                     type: boolean
+                  clientSecretWoVersion:
+                    description: |-
+                      The version of client_secret_wo. Keycloak only receives client_secret_wo when the resource is created and when this value changes, so change it to rotate the secret. The value is stored in state. Required with client_secret_wo.
+                      Version of the Client secret write-only argument
+                    type: string
                   defaultScopes:
                     description: |-
                       The scopes to be sent when asking for authorization. It can be a space-separated list of scopes. Defaults to openid profile email.

@@ -37,9 +37,17 @@ type GoogleIdentityProviderInitParameters struct {
 	// Client ID.
 	ClientIDSecretRef v2.LocalSecretKeySelector `json:"clientIdSecretRef" tf:"-"`
 
-	// The client or client secret registered within the identity provider. This field is able to obtain its value from vault, use $${vault.ID} format.
+	// The client or client secret registered within the identity provider. This field is able to obtain its value from vault, use $${vault.ID} format. Required without client_secret_wo and client_secret_wo_version.
 	// Client Secret.
-	ClientSecretSecretRef v2.LocalSecretKeySelector `json:"clientSecretSecretRef" tf:"-"`
+	ClientSecretSecretRef *v2.LocalSecretKeySelector `json:"clientSecretSecretRef,omitempty" tf:"-"`
+
+	// The client secret as a write-only argument. Required with client_secret_wo_version.
+	// Client Secret as write-only argument
+	ClientSecretWoSecretRef *v2.LocalSecretKeySelector `json:"clientSecretWoSecretRef,omitempty" tf:"-"`
+
+	// The version of client_secret_wo. Keycloak only receives client_secret_wo when the resource is created and when this value changes, so change it to rotate the secret. The value is stored in state. Required with client_secret_wo.
+	// Version of the Client secret write-only argument
+	ClientSecretWoVersion *string `json:"clientSecretWoVersion,omitempty" tf:"client_secret_wo_version,omitempty"`
 
 	// The scopes to be sent when asking for authorization. It can be a space-separated list of scopes. Defaults to openid profile email.
 	// The scopes to be sent when asking for authorization. See the documentation for possible values, separator and default value'. Default: 'openid profile email'
@@ -177,6 +185,10 @@ type GoogleIdentityProviderObservation struct {
 	// Enable/disable authenticate users by default.
 	AuthenticateByDefault *bool `json:"authenticateByDefault,omitempty" tf:"authenticate_by_default,omitempty"`
 
+	// The version of client_secret_wo. Keycloak only receives client_secret_wo when the resource is created and when this value changes, so change it to rotate the secret. The value is stored in state. Required with client_secret_wo.
+	// Version of the Client secret write-only argument
+	ClientSecretWoVersion *string `json:"clientSecretWoVersion,omitempty" tf:"client_secret_wo_version,omitempty"`
+
 	// The scopes to be sent when asking for authorization. It can be a space-separated list of scopes. Defaults to openid profile email.
 	// The scopes to be sent when asking for authorization. See the documentation for possible values, separator and default value'. Default: 'openid profile email'
 	DefaultScopes *string `json:"defaultScopes,omitempty" tf:"default_scopes,omitempty"`
@@ -301,10 +313,20 @@ type GoogleIdentityProviderParameters struct {
 	// +kubebuilder:validation:Optional
 	ClientIDSecretRef v2.LocalSecretKeySelector `json:"clientIdSecretRef" tf:"-"`
 
-	// The client or client secret registered within the identity provider. This field is able to obtain its value from vault, use $${vault.ID} format.
+	// The client or client secret registered within the identity provider. This field is able to obtain its value from vault, use $${vault.ID} format. Required without client_secret_wo and client_secret_wo_version.
 	// Client Secret.
 	// +kubebuilder:validation:Optional
-	ClientSecretSecretRef v2.LocalSecretKeySelector `json:"clientSecretSecretRef" tf:"-"`
+	ClientSecretSecretRef *v2.LocalSecretKeySelector `json:"clientSecretSecretRef,omitempty" tf:"-"`
+
+	// The client secret as a write-only argument. Required with client_secret_wo_version.
+	// Client Secret as write-only argument
+	// +kubebuilder:validation:Optional
+	ClientSecretWoSecretRef *v2.LocalSecretKeySelector `json:"clientSecretWoSecretRef,omitempty" tf:"-"`
+
+	// The version of client_secret_wo. Keycloak only receives client_secret_wo when the resource is created and when this value changes, so change it to rotate the secret. The value is stored in state. Required with client_secret_wo.
+	// Version of the Client secret write-only argument
+	// +kubebuilder:validation:Optional
+	ClientSecretWoVersion *string `json:"clientSecretWoVersion,omitempty" tf:"client_secret_wo_version,omitempty"`
 
 	// The scopes to be sent when asking for authorization. It can be a space-separated list of scopes. Defaults to openid profile email.
 	// The scopes to be sent when asking for authorization. See the documentation for possible values, separator and default value'. Default: 'openid profile email'
@@ -482,7 +504,6 @@ type GoogleIdentityProvider struct {
 	metav1.TypeMeta   `json:",inline"`
 	metav1.ObjectMeta `json:"metadata,omitempty"`
 	// +kubebuilder:validation:XValidation:rule="!('*' in self.managementPolicies || 'Create' in self.managementPolicies || 'Update' in self.managementPolicies) || has(self.forProvider.clientIdSecretRef)",message="spec.forProvider.clientIdSecretRef is a required parameter"
-	// +kubebuilder:validation:XValidation:rule="!('*' in self.managementPolicies || 'Create' in self.managementPolicies || 'Update' in self.managementPolicies) || has(self.forProvider.clientSecretSecretRef)",message="spec.forProvider.clientSecretSecretRef is a required parameter"
 	Spec   GoogleIdentityProviderSpec   `json:"spec"`
 	Status GoogleIdentityProviderStatus `json:"status,omitempty"`
 }

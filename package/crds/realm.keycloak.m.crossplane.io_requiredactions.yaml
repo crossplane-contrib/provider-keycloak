@@ -82,7 +82,8 @@ spec:
                     type: string
                   priority:
                     description: An integer to specify the running order of required
-                      actions with lower numbers meaning higher precedence.
+                      actions with lower numbers meaning higher precedence. If not
+                      set, the required action keeps its current priority.
                     type: number
                   realmId:
                     description: The realm the required action exists in.
@@ -210,7 +211,8 @@ spec:
                     type: string
                   priority:
                     description: An integer to specify the running order of required
-                      actions with lower numbers meaning higher precedence.
+                      actions with lower numbers meaning higher precedence. If not
+                      set, the required action keeps its current priority.
                     type: number
                   realmId:
                     description: The realm the required action exists in.
@@ -395,7 +397,8 @@ spec:
                     type: string
                   priority:
                     description: An integer to specify the running order of required
-                      actions with lower numbers meaning higher precedence.
+                      actions with lower numbers meaning higher precedence. If not
+                      set, the required action keeps its current priority.
                     type: number
                   realmId:
                     description: The realm the required action exists in.

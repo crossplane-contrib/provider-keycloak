@@ -31,7 +31,7 @@ type RequiredActionInitParameters struct {
 	// The name of the required action to use in the UI.
 	Name *string `json:"name,omitempty" tf:"name,omitempty"`
 
-	// An integer to specify the running order of required actions with lower numbers meaning higher precedence.
+	// An integer to specify the running order of required actions with lower numbers meaning higher precedence. If not set, the required action keeps its current priority.
 	Priority *float64 `json:"priority,omitempty" tf:"priority,omitempty"`
 
 	// The realm the required action exists in.
@@ -70,7 +70,7 @@ type RequiredActionObservation struct {
 	// The name of the required action to use in the UI.
 	Name *string `json:"name,omitempty" tf:"name,omitempty"`
 
-	// An integer to specify the running order of required actions with lower numbers meaning higher precedence.
+	// An integer to specify the running order of required actions with lower numbers meaning higher precedence. If not set, the required action keeps its current priority.
 	Priority *float64 `json:"priority,omitempty" tf:"priority,omitempty"`
 
 	// The realm the required action exists in.
@@ -103,7 +103,7 @@ type RequiredActionParameters struct {
 	// +kubebuilder:validation:Optional
 	Name *string `json:"name,omitempty" tf:"name,omitempty"`
 
-	// An integer to specify the running order of required actions with lower numbers meaning higher precedence.
+	// An integer to specify the running order of required actions with lower numbers meaning higher precedence. If not set, the required action keeps its current priority.
 	// +kubebuilder:validation:Optional
 	Priority *float64 `json:"priority,omitempty" tf:"priority,omitempty"`
 

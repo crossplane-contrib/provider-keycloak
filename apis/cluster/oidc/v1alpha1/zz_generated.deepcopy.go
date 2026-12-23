@@ -69,7 +69,21 @@ func (in *FacebookIdentityProviderInitParameters) DeepCopyInto(out *FacebookIden
 		**out = **in
 	}
 	out.ClientIDSecretRef = in.ClientIDSecretRef
-	out.ClientSecretSecretRef = in.ClientSecretSecretRef
+	if in.ClientSecretSecretRef != nil {
+		in, out := &in.ClientSecretSecretRef, &out.ClientSecretSecretRef
+		*out = new(v2.SecretKeySelector)
+		**out = **in
+	}
+	if in.ClientSecretWoSecretRef != nil {
+		in, out := &in.ClientSecretWoSecretRef, &out.ClientSecretWoSecretRef
+		*out = new(v2.SecretKeySelector)
+		**out = **in
+	}
+	if in.ClientSecretWoVersion != nil {
+		in, out := &in.ClientSecretWoVersion, &out.ClientSecretWoVersion
+		*out = new(string)
+		**out = **in
+	}
 	if in.DefaultScopes != nil {
 		in, out := &in.DefaultScopes, &out.DefaultScopes
 		*out = new(string)
@@ -283,6 +297,11 @@ func (in *FacebookIdentityProviderObservation) DeepCopyInto(out *FacebookIdentit
 		*out = new(bool)
 		**out = **in
 	}
+	if in.ClientSecretWoVersion != nil {
+		in, out := &in.ClientSecretWoVersion, &out.ClientSecretWoVersion
+		*out = new(string)
+		**out = **in
+	}
 	if in.DefaultScopes != nil {
 		in, out := &in.DefaultScopes, &out.DefaultScopes
 		*out = new(string)
@@ -445,7 +464,21 @@ func (in *FacebookIdentityProviderParameters) DeepCopyInto(out *FacebookIdentity
 		**out = **in
 	}
 	out.ClientIDSecretRef = in.ClientIDSecretRef
-	out.ClientSecretSecretRef = in.ClientSecretSecretRef
+	if in.ClientSecretSecretRef != nil {
+		in, out := &in.ClientSecretSecretRef, &out.ClientSecretSecretRef
+		*out = new(v2.SecretKeySelector)
+		**out = **in
+	}
+	if in.ClientSecretWoSecretRef != nil {
+		in, out := &in.ClientSecretWoSecretRef, &out.ClientSecretWoSecretRef
+		*out = new(v2.SecretKeySelector)
+		**out = **in
+	}
+	if in.ClientSecretWoVersion != nil {
+		in, out := &in.ClientSecretWoVersion, &out.ClientSecretWoVersion
+		*out = new(string)
+		**out = **in
+	}
 	if in.DefaultScopes != nil {
 		in, out := &in.DefaultScopes, &out.DefaultScopes
 		*out = new(string)
@@ -695,7 +728,21 @@ func (in *GithubIdentityProviderInitParameters) DeepCopyInto(out *GithubIdentity
 		**out = **in
 	}
 	out.ClientIDSecretRef = in.ClientIDSecretRef
-	out.ClientSecretSecretRef = in.ClientSecretSecretRef
+	if in.ClientSecretSecretRef != nil {
+		in, out := &in.ClientSecretSecretRef, &out.ClientSecretSecretRef
+		*out = new(v2.SecretKeySelector)
+		**out = **in
+	}
+	if in.ClientSecretWoSecretRef != nil {
+		in, out := &in.ClientSecretWoSecretRef, &out.ClientSecretWoSecretRef
+		*out = new(v2.SecretKeySelector)
+		**out = **in
+	}
+	if in.ClientSecretWoVersion != nil {
+		in, out := &in.ClientSecretWoVersion, &out.ClientSecretWoVersion
+		*out = new(string)
+		**out = **in
+	}
 	if in.DefaultScopes != nil {
 		in, out := &in.DefaultScopes, &out.DefaultScopes
 		*out = new(string)
@@ -909,6 +956,11 @@ func (in *GithubIdentityProviderObservation) DeepCopyInto(out *GithubIdentityPro
 		*out = new(string)
 		**out = **in
 	}
+	if in.ClientSecretWoVersion != nil {
+		in, out := &in.ClientSecretWoVersion, &out.ClientSecretWoVersion
+		*out = new(string)
+		**out = **in
+	}
 	if in.DefaultScopes != nil {
 		in, out := &in.DefaultScopes, &out.DefaultScopes
 		*out = new(string)
@@ -1071,7 +1123,21 @@ func (in *GithubIdentityProviderParameters) DeepCopyInto(out *GithubIdentityProv
 		**out = **in
 	}
 	out.ClientIDSecretRef = in.ClientIDSecretRef
-	out.ClientSecretSecretRef = in.ClientSecretSecretRef
+	if in.ClientSecretSecretRef != nil {
+		in, out := &in.ClientSecretSecretRef, &out.ClientSecretSecretRef
+		*out = new(v2.SecretKeySelector)
+		**out = **in
+	}
+	if in.ClientSecretWoSecretRef != nil {
+		in, out := &in.ClientSecretWoSecretRef, &out.ClientSecretWoSecretRef
+		*out = new(v2.SecretKeySelector)
+		**out = **in
+	}
+	if in.ClientSecretWoVersion != nil {
+		in, out := &in.ClientSecretWoVersion, &out.ClientSecretWoVersion
+		*out = new(string)
+		**out = **in
+	}
 	if in.DefaultScopes != nil {
 		in, out := &in.DefaultScopes, &out.DefaultScopes
 		*out = new(string)
@@ -1311,7 +1377,21 @@ func (in *GoogleIdentityProviderInitParameters) DeepCopyInto(out *GoogleIdentity
 		**out = **in
 	}
 	out.ClientIDSecretRef = in.ClientIDSecretRef
-	out.ClientSecretSecretRef = in.ClientSecretSecretRef
+	if in.ClientSecretSecretRef != nil {
+		in, out := &in.ClientSecretSecretRef, &out.ClientSecretSecretRef
+		*out = new(v2.SecretKeySelector)
+		**out = **in
+	}
+	if in.ClientSecretWoSecretRef != nil {
+		in, out := &in.ClientSecretWoSecretRef, &out.ClientSecretWoSecretRef
+		*out = new(v2.SecretKeySelector)
+		**out = **in
+	}
+	if in.ClientSecretWoVersion != nil {
+		in, out := &in.ClientSecretWoVersion, &out.ClientSecretWoVersion
+		*out = new(string)
+		**out = **in
+	}
 	if in.DefaultScopes != nil {
 		in, out := &in.DefaultScopes, &out.DefaultScopes
 		*out = new(string)
@@ -1540,6 +1620,11 @@ func (in *GoogleIdentityProviderObservation) DeepCopyInto(out *GoogleIdentityPro
 		*out = new(bool)
 		**out = **in
 	}
+	if in.ClientSecretWoVersion != nil {
+		in, out := &in.ClientSecretWoVersion, &out.ClientSecretWoVersion
+		*out = new(string)
+		**out = **in
+	}
 	if in.DefaultScopes != nil {
 		in, out := &in.DefaultScopes, &out.DefaultScopes
 		*out = new(string)
@@ -1717,7 +1802,21 @@ func (in *GoogleIdentityProviderParameters) DeepCopyInto(out *GoogleIdentityProv
 		**out = **in
 	}
 	out.ClientIDSecretRef = in.ClientIDSecretRef
-	out.ClientSecretSecretRef = in.ClientSecretSecretRef
+	if in.ClientSecretSecretRef != nil {
+		in, out := &in.ClientSecretSecretRef, &out.ClientSecretSecretRef
+		*out = new(v2.SecretKeySelector)
+		**out = **in
+	}
+	if in.ClientSecretWoSecretRef != nil {
+		in, out := &in.ClientSecretWoSecretRef, &out.ClientSecretWoSecretRef
+		*out = new(v2.SecretKeySelector)
+		**out = **in
+	}
+	if in.ClientSecretWoVersion != nil {
+		in, out := &in.ClientSecretWoVersion, &out.ClientSecretWoVersion
+		*out = new(string)
+		**out = **in
+	}
 	if in.DefaultScopes != nil {
 		in, out := &in.DefaultScopes, &out.DefaultScopes
 		*out = new(string)
@@ -2751,7 +2850,21 @@ func (in *MicrosoftIdentityProviderInitParameters) DeepCopyInto(out *MicrosoftId
 		**out = **in
 	}
 	out.ClientIDSecretRef = in.ClientIDSecretRef
-	out.ClientSecretSecretRef = in.ClientSecretSecretRef
+	if in.ClientSecretSecretRef != nil {
+		in, out := &in.ClientSecretSecretRef, &out.ClientSecretSecretRef
+		*out = new(v2.SecretKeySelector)
+		**out = **in
+	}
+	if in.ClientSecretWoSecretRef != nil {
+		in, out := &in.ClientSecretWoSecretRef, &out.ClientSecretWoSecretRef
+		*out = new(v2.SecretKeySelector)
+		**out = **in
+	}
+	if in.ClientSecretWoVersion != nil {
+		in, out := &in.ClientSecretWoVersion, &out.ClientSecretWoVersion
+		*out = new(string)
+		**out = **in
+	}
 	if in.DefaultScopes != nil {
 		in, out := &in.DefaultScopes, &out.DefaultScopes
 		*out = new(string)
@@ -2970,6 +3083,11 @@ func (in *MicrosoftIdentityProviderObservation) DeepCopyInto(out *MicrosoftIdent
 		*out = new(bool)
 		**out = **in
 	}
+	if in.ClientSecretWoVersion != nil {
+		in, out := &in.ClientSecretWoVersion, &out.ClientSecretWoVersion
+		*out = new(string)
+		**out = **in
+	}
 	if in.DefaultScopes != nil {
 		in, out := &in.DefaultScopes, &out.DefaultScopes
 		*out = new(string)
@@ -3137,7 +3255,21 @@ func (in *MicrosoftIdentityProviderParameters) DeepCopyInto(out *MicrosoftIdenti
 		**out = **in
 	}
 	out.ClientIDSecretRef = in.ClientIDSecretRef
-	out.ClientSecretSecretRef = in.ClientSecretSecretRef
+	if in.ClientSecretSecretRef != nil {
+		in, out := &in.ClientSecretSecretRef, &out.ClientSecretSecretRef
+		*out = new(v2.SecretKeySelector)
+		**out = **in
+	}
+	if in.ClientSecretWoSecretRef != nil {
+		in, out := &in.ClientSecretWoSecretRef, &out.ClientSecretWoSecretRef
+		*out = new(v2.SecretKeySelector)
+		**out = **in
+	}
+	if in.ClientSecretWoVersion != nil {
+		in, out := &in.ClientSecretWoVersion, &out.ClientSecretWoVersion
+		*out = new(string)
+		**out = **in
+	}
 	if in.DefaultScopes != nil {
 		in, out := &in.DefaultScopes, &out.DefaultScopes
 		*out = new(string)

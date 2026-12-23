@@ -37,9 +37,17 @@ type OidcOpenShiftV4IdentityProviderInitParameters struct {
 	// Client ID.
 	ClientID *string `json:"clientId,omitempty" tf:"client_id,omitempty"`
 
-	// The client or client secret registered within the identity provider. This field is able to obtain its value from vault, use $${vault.ID} format.
+	// The client or client secret registered within the identity provider. This field is able to obtain its value from vault, use $${vault.ID} format. Required without client_secret_wo and client_secret_wo_version.
 	// Client Secret.
-	ClientSecretSecretRef v2.LocalSecretKeySelector `json:"clientSecretSecretRef" tf:"-"`
+	ClientSecretSecretRef *v2.LocalSecretKeySelector `json:"clientSecretSecretRef,omitempty" tf:"-"`
+
+	// The client secret as a write-only argument. Required with client_secret_wo_version.
+	// Client Secret as write-only argument
+	ClientSecretWoSecretRef *v2.LocalSecretKeySelector `json:"clientSecretWoSecretRef,omitempty" tf:"-"`
+
+	// The version of client_secret_wo. Keycloak only receives client_secret_wo when the resource is created and when this value changes, so change it to rotate the secret. The value is stored in state. Required with client_secret_wo.
+	// Version of the Client secret write-only argument
+	ClientSecretWoVersion *string `json:"clientSecretWoVersion,omitempty" tf:"client_secret_wo_version,omitempty"`
 
 	// The scopes to be sent when asking for authorization. Defaults to user:full.
 	// The scopes to be sent when asking for authorization. Defaults to 'user:full'.
@@ -171,6 +179,10 @@ type OidcOpenShiftV4IdentityProviderObservation struct {
 	// Client ID.
 	ClientID *string `json:"clientId,omitempty" tf:"client_id,omitempty"`
 
+	// The version of client_secret_wo. Keycloak only receives client_secret_wo when the resource is created and when this value changes, so change it to rotate the secret. The value is stored in state. Required with client_secret_wo.
+	// Version of the Client secret write-only argument
+	ClientSecretWoVersion *string `json:"clientSecretWoVersion,omitempty" tf:"client_secret_wo_version,omitempty"`
+
 	// The scopes to be sent when asking for authorization. Defaults to user:full.
 	// The scopes to be sent when asking for authorization. Defaults to 'user:full'.
 	DefaultScopes *string `json:"defaultScopes,omitempty" tf:"default_scopes,omitempty"`
@@ -275,10 +287,20 @@ type OidcOpenShiftV4IdentityProviderParameters struct {
 	// +kubebuilder:validation:Optional
 	ClientID *string `json:"clientId,omitempty" tf:"client_id,omitempty"`
 
-	// The client or client secret registered within the identity provider. This field is able to obtain its value from vault, use $${vault.ID} format.
+	// The client or client secret registered within the identity provider. This field is able to obtain its value from vault, use $${vault.ID} format. Required without client_secret_wo and client_secret_wo_version.
 	// Client Secret.
 	// +kubebuilder:validation:Optional
-	ClientSecretSecretRef v2.LocalSecretKeySelector `json:"clientSecretSecretRef" tf:"-"`
+	ClientSecretSecretRef *v2.LocalSecretKeySelector `json:"clientSecretSecretRef,omitempty" tf:"-"`
+
+	// The client secret as a write-only argument. Required with client_secret_wo_version.
+	// Client Secret as write-only argument
+	// +kubebuilder:validation:Optional
+	ClientSecretWoSecretRef *v2.LocalSecretKeySelector `json:"clientSecretWoSecretRef,omitempty" tf:"-"`
+
+	// The version of client_secret_wo. Keycloak only receives client_secret_wo when the resource is created and when this value changes, so change it to rotate the secret. The value is stored in state. Required with client_secret_wo.
+	// Version of the Client secret write-only argument
+	// +kubebuilder:validation:Optional
+	ClientSecretWoVersion *string `json:"clientSecretWoVersion,omitempty" tf:"client_secret_wo_version,omitempty"`
 
 	// The scopes to be sent when asking for authorization. Defaults to user:full.
 	// The scopes to be sent when asking for authorization. Defaults to 'user:full'.
@@ -442,7 +464,6 @@ type OidcOpenShiftV4IdentityProvider struct {
 	metav1.ObjectMeta `json:"metadata,omitempty"`
 	// +kubebuilder:validation:XValidation:rule="!('*' in self.managementPolicies || 'Create' in self.managementPolicies || 'Update' in self.managementPolicies) || has(self.forProvider.baseUrl) || (has(self.initProvider) && has(self.initProvider.baseUrl))",message="spec.forProvider.baseUrl is a required parameter"
 	// +kubebuilder:validation:XValidation:rule="!('*' in self.managementPolicies || 'Create' in self.managementPolicies || 'Update' in self.managementPolicies) || has(self.forProvider.clientId) || (has(self.initProvider) && has(self.initProvider.clientId))",message="spec.forProvider.clientId is a required parameter"
-	// +kubebuilder:validation:XValidation:rule="!('*' in self.managementPolicies || 'Create' in self.managementPolicies || 'Update' in self.managementPolicies) || has(self.forProvider.clientSecretSecretRef)",message="spec.forProvider.clientSecretSecretRef is a required parameter"
 	Spec   OidcOpenShiftV4IdentityProviderSpec   `json:"spec"`
 	Status OidcOpenShiftV4IdentityProviderStatus `json:"status,omitempty"`
 }
