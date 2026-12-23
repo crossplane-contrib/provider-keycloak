@@ -1,0 +1,31 @@
+name: Security vulnerability
+description: Report a possible vulnerability privately—do not submit exploit details here
+title: "[SECURITY] Please use private disclosure"
+labels:
+  - security
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ## Do not submit vulnerability details publicly
+
+        If this is a security issue, use the [private reporting process](../../security/policy) described in `SECURITY.md` instead of this public issue form. For provider-keycloak, report through Crossplane GitHub Security Advisories or email `crossplane-security@lists.cncf.io`.
+
+        Report Keycloak-core vulnerabilities through the [Keycloak security process](https://www.keycloak.org/security).
+
+        If the vulnerability is already publicly disclosed, open a normal bug report without adding exploit details, credentials, tokens, or sensitive infrastructure information.
+  - type: checkboxes
+    id: acknowledgement
+    attributes:
+      label: Private disclosure acknowledgment
+      options:
+        - label: I understand this public form must not contain vulnerability or exploit details.
+          required: true
+  - type: textarea
+    id: public_reference
+    attributes:
+      label: Existing public reference
+      description: If disclosure is already public, provide only a public issue, CVE, or advisory URL.
+      placeholder: https://...
+    validations:
+      required: true
