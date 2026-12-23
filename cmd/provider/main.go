@@ -50,6 +50,7 @@ import (
 	"github.com/crossplane-contrib/provider-keycloak/config/lookup"
 	resolverapis "github.com/crossplane-contrib/provider-keycloak/internal/apis"
 	"github.com/crossplane-contrib/provider-keycloak/internal/clients"
+	"github.com/crossplane-contrib/provider-keycloak/internal/clients/externalname"
 	"github.com/crossplane-contrib/provider-keycloak/internal/clients/refpatch"
 	controllerCluster "github.com/crossplane-contrib/provider-keycloak/internal/controller/cluster"
 	controllerNamespaced "github.com/crossplane-contrib/provider-keycloak/internal/controller/namespaced"
@@ -187,7 +188,7 @@ func main() {
 		// server-side apply, which prunes spec fields resolved in earlier
 		// reconciles (see internal/clients/refpatch).
 		Scheme:           scheme,
-		NewClient:        refpatch.NewClientFunc(nil),
+		NewClient:        refpatch.NewClientFunc(externalname.NewClient),
 		Client:           clientOpts,
 		LeaderElection:   *leaderElection,
 		LeaderElectionID: "crossplane-leader-election-provider-keycloak",
