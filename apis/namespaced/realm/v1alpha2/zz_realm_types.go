@@ -418,11 +418,11 @@ type RealmInitParameters struct {
 	// The maximum amount of time before a session expires regardless of activity. Users can override it for individual clients.
 	ClientSessionMaxLifespan *string `json:"clientSessionMaxLifespan,omitempty" tf:"client_session_max_lifespan,omitempty"`
 
-	// A list of default default client scopes to be used for client definitions. Defaults to [] or keycloak's built-in default default client-scopes. Alternatively, manage both assignment sets with keycloak_client_scope_assignments and omit both scope-assignment fields from this realm resource.
+	// Deprecated A list of default default client scopes to be used for client definitions. Defaults to [] or keycloak's built-in default default client-scopes. Use keycloak_client_scope_assignments instead.
 	// +listType=set
 	DefaultDefaultClientScopes []*string `json:"defaultDefaultClientScopes,omitempty" tf:"default_default_client_scopes,omitempty"`
 
-	// A list of default optional client scopes to be used for client definitions. Defaults to [] or keycloak's built-in default optional client-scopes. Do not configure this field or default_default_client_scopes alongside a realm-level keycloak_client_scope_assignments resource; they manage the same assignments and will conflict.
+	// Deprecated A list of default optional client scopes to be used for client definitions. Defaults to [] or keycloak's built-in default optional client-scopes. Use keycloak_client_scope_assignments instead. Do not configure this field or default_default_client_scopes alongside a realm-level keycloak_client_scope_assignments resource; they manage the same assignments and will conflict.
 	// +listType=set
 	DefaultOptionalClientScopes []*string `json:"defaultOptionalClientScopes,omitempty" tf:"default_optional_client_scopes,omitempty"`
 
@@ -609,11 +609,11 @@ type RealmObservation struct {
 	// The maximum amount of time before a session expires regardless of activity. Users can override it for individual clients.
 	ClientSessionMaxLifespan *string `json:"clientSessionMaxLifespan,omitempty" tf:"client_session_max_lifespan,omitempty"`
 
-	// A list of default default client scopes to be used for client definitions. Defaults to [] or keycloak's built-in default default client-scopes. Alternatively, manage both assignment sets with keycloak_client_scope_assignments and omit both scope-assignment fields from this realm resource.
+	// Deprecated A list of default default client scopes to be used for client definitions. Defaults to [] or keycloak's built-in default default client-scopes. Use keycloak_client_scope_assignments instead.
 	// +listType=set
 	DefaultDefaultClientScopes []*string `json:"defaultDefaultClientScopes,omitempty" tf:"default_default_client_scopes,omitempty"`
 
-	// A list of default optional client scopes to be used for client definitions. Defaults to [] or keycloak's built-in default optional client-scopes. Do not configure this field or default_default_client_scopes alongside a realm-level keycloak_client_scope_assignments resource; they manage the same assignments and will conflict.
+	// Deprecated A list of default optional client scopes to be used for client definitions. Defaults to [] or keycloak's built-in default optional client-scopes. Use keycloak_client_scope_assignments instead. Do not configure this field or default_default_client_scopes alongside a realm-level keycloak_client_scope_assignments resource; they manage the same assignments and will conflict.
 	// +listType=set
 	DefaultOptionalClientScopes []*string `json:"defaultOptionalClientScopes,omitempty" tf:"default_optional_client_scopes,omitempty"`
 
@@ -817,12 +817,12 @@ type RealmParameters struct {
 	// +kubebuilder:validation:Optional
 	ClientSessionMaxLifespan *string `json:"clientSessionMaxLifespan,omitempty" tf:"client_session_max_lifespan,omitempty"`
 
-	// A list of default default client scopes to be used for client definitions. Defaults to [] or keycloak's built-in default default client-scopes. Alternatively, manage both assignment sets with keycloak_client_scope_assignments and omit both scope-assignment fields from this realm resource.
+	// Deprecated A list of default default client scopes to be used for client definitions. Defaults to [] or keycloak's built-in default default client-scopes. Use keycloak_client_scope_assignments instead.
 	// +kubebuilder:validation:Optional
 	// +listType=set
 	DefaultDefaultClientScopes []*string `json:"defaultDefaultClientScopes,omitempty" tf:"default_default_client_scopes,omitempty"`
 
-	// A list of default optional client scopes to be used for client definitions. Defaults to [] or keycloak's built-in default optional client-scopes. Do not configure this field or default_default_client_scopes alongside a realm-level keycloak_client_scope_assignments resource; they manage the same assignments and will conflict.
+	// Deprecated A list of default optional client scopes to be used for client definitions. Defaults to [] or keycloak's built-in default optional client-scopes. Use keycloak_client_scope_assignments instead. Do not configure this field or default_default_client_scopes alongside a realm-level keycloak_client_scope_assignments resource; they manage the same assignments and will conflict.
 	// +kubebuilder:validation:Optional
 	// +listType=set
 	DefaultOptionalClientScopes []*string `json:"defaultOptionalClientScopes,omitempty" tf:"default_optional_client_scopes,omitempty"`

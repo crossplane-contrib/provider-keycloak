@@ -103,7 +103,7 @@ spec:
                     type: object
                   clientSecretSecretRef:
                     description: |-
-                      The client or client secret registered within the identity provider. This field is able to obtain its value from vault, use $${vault.ID} format.
+                      The client or client secret registered within the identity provider. This field is able to obtain its value from vault, use $${vault.ID} format. Required without client_secret_wo and client_secret_wo_version.
                       Client Secret.
                     properties:
                       key:
@@ -115,6 +115,25 @@ spec:
                     - key
                     - name
                     type: object
+                  clientSecretWoSecretRef:
+                    description: |-
+                      The client secret as a write-only argument. Required with client_secret_wo_version.
+                      Client Secret as write-only argument
+                    properties:
+                      key:
+                        type: string
+                      name:
+                        description: Name of the secret.
+                        type: string
+                    required:
+                    - key
+                    - name
+                    type: object
+                  clientSecretWoVersion:
+                    description: |-
+                      The version of client_secret_wo. Keycloak only receives client_secret_wo when the resource is created and when this value changes, so change it to rotate the secret. The value is stored in state. Required with client_secret_wo.
+                      Version of the Client secret write-only argument
+                    type: string
                   defaultScopes:
                     description: |-
                       The scopes to be sent when asking for authorization. It can be a space-separated list of scopes. Defaults to user:email.
@@ -508,7 +527,7 @@ spec:
                     type: object
                   clientSecretSecretRef:
                     description: |-
-                      The client or client secret registered within the identity provider. This field is able to obtain its value from vault, use $${vault.ID} format.
+                      The client or client secret registered within the identity provider. This field is able to obtain its value from vault, use $${vault.ID} format. Required without client_secret_wo and client_secret_wo_version.
                       Client Secret.
                     properties:
                       key:
@@ -520,6 +539,25 @@ spec:
                     - key
                     - name
                     type: object
+                  clientSecretWoSecretRef:
+                    description: |-
+                      The client secret as a write-only argument. Required with client_secret_wo_version.
+                      Client Secret as write-only argument
+                    properties:
+                      key:
+                        type: string
+                      name:
+                        description: Name of the secret.
+                        type: string
+                    required:
+                    - key
+                    - name
+                    type: object
+                  clientSecretWoVersion:
+                    description: |-
+                      The version of client_secret_wo. Keycloak only receives client_secret_wo when the resource is created and when this value changes, so change it to rotate the secret. The value is stored in state. Required with client_secret_wo.
+                      Version of the Client secret write-only argument
+                    type: string
                   defaultScopes:
                     description: |-
                       The scopes to be sent when asking for authorization. It can be a space-separated list of scopes. Defaults to user:email.
@@ -857,7 +895,6 @@ spec:
                     type: boolean
                 required:
                 - clientIdSecretRef
-                - clientSecretSecretRef
                 type: object
               managementPolicies:
                 default:
@@ -921,9 +958,6 @@ spec:
             - message: spec.forProvider.clientIdSecretRef is a required parameter
               rule: '!(''*'' in self.managementPolicies || ''Create'' in self.managementPolicies
                 || ''Update'' in self.managementPolicies) || has(self.forProvider.clientIdSecretRef)'
-            - message: spec.forProvider.clientSecretSecretRef is a required parameter
-              rule: '!(''*'' in self.managementPolicies || ''Create'' in self.managementPolicies
-                || ''Update'' in self.managementPolicies) || has(self.forProvider.clientSecretSecretRef)'
           status:
             description: GithubIdentityProviderStatus defines the observed state of
               GithubIdentityProvider.
@@ -957,6 +991,11 @@ spec:
                     description: |-
                       The GitHub base URL, defaults to https://github.com
                       Base URL for the GitHub instance, defaults to https://github.com
+                    type: string
+                  clientSecretWoVersion:
+                    description: |-
+                      The version of client_secret_wo. Keycloak only receives client_secret_wo when the resource is created and when this value changes, so change it to rotate the secret. The value is stored in state. Required with client_secret_wo.
+                      Version of the Client secret write-only argument
                     type: string
                   defaultScopes:
                     description: |-

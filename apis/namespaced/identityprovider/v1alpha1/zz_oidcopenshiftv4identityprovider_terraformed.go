@@ -21,7 +21,7 @@ func (mg *OidcOpenShiftV4IdentityProvider) GetTerraformResourceType() string {
 
 // GetConnectionDetailsMapping for this OidcOpenShiftV4IdentityProvider
 func (tr *OidcOpenShiftV4IdentityProvider) GetConnectionDetailsMapping() map[string]string {
-	return map[string]string{"client_secret": "clientSecretSecretRef"}
+	return map[string]string{"client_secret": "clientSecretSecretRef", "client_secret_wo": "clientSecretWoSecretRef"}
 }
 
 // GetObservation of this OidcOpenShiftV4IdentityProvider

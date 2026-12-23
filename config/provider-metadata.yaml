@@ -246,6 +246,60 @@ resources:
             execution_id: '- (Required) The authentication execution this configuration is attached to.'
             realm_id: '- (Required) The realm the authentication execution exists in.'
         importStatements: []
+    keycloak_authentication_execution_requirement:
+        subCategory: ""
+        name: keycloak_authentication_execution_requirement
+        title: keycloak_authentication_execution_requirement Resource
+        examples:
+            - name: otp_form
+              manifest: |-
+                {
+                  "authenticator": "auth-otp-form",
+                  "parent_flow_alias": "Browser - Conditional 2FA",
+                  "realm_id": "${keycloak_realm.realm.id}",
+                  "requirement": "REQUIRED"
+                }
+              references:
+                realm_id: keycloak_realm.realm.id
+              dependencies:
+                keycloak_realm.realm: |-
+                    {
+                      "enabled": true,
+                      "realm": "my-realm"
+                    }
+            - name: browser_2fa
+              manifest: |-
+                {
+                  "depends_on": [
+                    "${keycloak_authentication_execution_requirement.otp_form}"
+                  ],
+                  "parent_flow_alias": "forms",
+                  "realm_id": "${keycloak_realm.realm.id}",
+                  "requirement": "REQUIRED",
+                  "subflow_alias": "Browser - Conditional 2FA"
+                }
+              references:
+                realm_id: keycloak_realm.realm.id
+              dependencies:
+                keycloak_realm.realm: |-
+                    {
+                      "enabled": true,
+                      "realm": "my-realm"
+                    }
+        argumentDocs:
+            authenticator: |-
+                - (Optional) The authenticator of the execution to manage, for example auth-otp-form. It must occur only once directly
+                in the parent flow.
+            original_requirement: '- The requirement the execution or subflow had when Terraform started managing it.'
+            parent_flow_alias: |-
+                - (Required) The alias of the flow or subflow that directly contains the execution or subflow. For an execution in a
+                subflow, this is the alias of that subflow and not of the top-level flow.
+            realm_id: '- (Required) The realm the authentication flow exists in.'
+            requirement: |-
+                - (Required) The requirement setting, which can be one of REQUIRED, ALTERNATIVE, CONDITIONAL, or DISABLED. Not every
+                execution or subflow supports all of them. For example, auth-otp-form does not support CONDITIONAL.
+            subflow_alias: '- (Optional) The alias of the subflow to manage. Exactly one of subflow_alias and authenticator must be set.'
+        importStatements: []
     keycloak_authentication_flow:
         subCategory: ""
         name: keycloak_authentication_flow
@@ -2698,7 +2752,9 @@ resources:
             add_read_token_role_on_create: '- (Optional) When true, new users will be able to read stored tokens. This will automatically assign the broker.read-token role. Defaults to false.'
             alias: '- (Optional) The alias for the Facebook identity provider.'
             client_id: '- (Required) The client or client identifier registered within the identity provider.'
-            client_secret: '- (Required) The client or client secret registered within the identity provider. This field is able to obtain its value from vault, use $${vault.ID} format.'
+            client_secret: '- (Optional) The client or client secret registered within the identity provider. This field is able to obtain its value from vault, use $${vault.ID} format. Required without client_secret_wo and client_secret_wo_version.'
+            client_secret_wo: '- (Optional, Write-Only) The client secret as a write-only argument. Terraform does not store it in plan or state files. Required with client_secret_wo_version.'
+            client_secret_wo_version: '- (Optional) The version of client_secret_wo. Keycloak only receives client_secret_wo when the resource is created and when this value changes, so change it to rotate the secret. The value is stored in state. Required with client_secret_wo.'
             default_scopes: '- (Optional) The scopes to be sent when asking for authorization. It can be a space-separated list of scopes. Defaults to openid profile email.'
             disable_user_info: '- (Optional) When true, disables the usage of the user info service to obtain additional user information. Defaults to false.'
             display_name: '- (Optional) Display name for the Facebook identity provider in the GUI.'
@@ -2750,7 +2806,9 @@ resources:
             api_url: '- (Optional) The GitHub API URL, defaults to https://api.github.com.'
             base_url: '- (Optional) The GitHub base URL, defaults to https://github.com'
             client_id: '- (Required) The client or client identifier registered within the identity provider.'
-            client_secret: '- (Required) The client or client secret registered within the identity provider. This field is able to obtain its value from vault, use $${vault.ID} format.'
+            client_secret: '- (Optional) The client or client secret registered within the identity provider. This field is able to obtain its value from vault, use $${vault.ID} format. Required without client_secret_wo and client_secret_wo_version.'
+            client_secret_wo: '- (Optional, Write-Only) The client secret as a write-only argument. Terraform does not store it in plan or state files. Required with client_secret_wo_version.'
+            client_secret_wo_version: '- (Optional) The version of client_secret_wo. Keycloak only receives client_secret_wo when the resource is created and when this value changes, so change it to rotate the secret. The value is stored in state. Required with client_secret_wo.'
             default_scopes: '- (Optional) The scopes to be sent when asking for authorization. It can be a space-separated list of scopes. Defaults to user:email.'
             disable_user_info: '- (Optional) When true, disables the usage of the user info service to obtain additional user information. Defaults to false.'
             display_name: '- (Optional) Display name for the GitHub identity provider in the GUI.'
@@ -2802,7 +2860,9 @@ resources:
             add_read_token_role_on_create: '- (Optional) When true, new users will be able to read stored tokens. This will automatically assign the broker.read-token role. Defaults to false.'
             alias: '- (Optional) The alias for the Google identity provider.'
             client_id: '- (Required) The client or client identifier registered within the identity provider.'
-            client_secret: '- (Required) The client or client secret registered within the identity provider. This field is able to obtain its value from vault, use $${vault.ID} format.'
+            client_secret: '- (Optional) The client or client secret registered within the identity provider. This field is able to obtain its value from vault, use $${vault.ID} format. Required without client_secret_wo and client_secret_wo_version.'
+            client_secret_wo: '- (Optional, Write-Only) The client secret as a write-only argument. Terraform does not store it in plan or state files. Required with client_secret_wo_version.'
+            client_secret_wo_version: '- (Optional) The version of client_secret_wo. Keycloak only receives client_secret_wo when the resource is created and when this value changes, so change it to rotate the secret. The value is stored in state. Required with client_secret_wo.'
             default_scopes: '- (Optional) The scopes to be sent when asking for authorization. It can be a space-separated list of scopes. Defaults to openid profile email.'
             disable_user_info: '- (Optional) When true, disables the usage of the user info service to obtain additional user information. Defaults to false.'
             display_name: '- (Optional) Display name for the Google identity provider in the GUI.'
@@ -2957,7 +3017,9 @@ resources:
             add_read_token_role_on_create: '- (Optional) When true, new users will be able to read stored tokens. This will automatically assign the broker.read-token role. Defaults to false.'
             alias: '- (Optional) The alias for the Microsoft identity provider.'
             client_id: '- (Required) The client or client identifier registered within the identity provider.'
-            client_secret: '- (Required) The client or client secret registered within the identity provider. This field is able to obtain its value from vault, use $${vault.ID} format.'
+            client_secret: '- (Optional) The client or client secret registered within the identity provider. This field is able to obtain its value from vault, use $${vault.ID} format. Required without client_secret_wo and client_secret_wo_version.'
+            client_secret_wo: '- (Optional, Write-Only) The client secret as a write-only argument. Terraform does not store it in plan or state files. Required with client_secret_wo_version.'
+            client_secret_wo_version: '- (Optional) The version of client_secret_wo. Keycloak only receives client_secret_wo when the resource is created and when this value changes, so change it to rotate the secret. The value is stored in state. Required with client_secret_wo.'
             default_scopes: '- (Optional) The scopes to be sent when asking for authorization. It can be a space-separated list of scopes. Defaults to openid profile email.'
             disable_user_info: '- (Optional) When true, disables the usage of the user info service to obtain additional user information. Defaults to false.'
             display_name: '- (Optional) Display name for the Microsoft identity provider in the GUI.'
@@ -3011,7 +3073,9 @@ resources:
             alias: '- (Optional) The alias for the OpenShift v4 identity provider. Defaults to openshift-v4.'
             base_url: '- (Required) Base URL of the OpenShift 4 cluster, e.g. https://openshift.example.com:8443.'
             client_id: '- (Required) The client or client identifier registered within the identity provider.'
-            client_secret: '- (Required) The client or client secret registered within the identity provider. This field is able to obtain its value from vault, use $${vault.ID} format.'
+            client_secret: '- (Optional) The client or client secret registered within the identity provider. This field is able to obtain its value from vault, use $${vault.ID} format. Required without client_secret_wo and client_secret_wo_version.'
+            client_secret_wo: '- (Optional, Write-Only) The client secret as a write-only argument. Terraform does not store it in plan or state files. Required with client_secret_wo_version.'
+            client_secret_wo_version: '- (Optional) The version of client_secret_wo. Keycloak only receives client_secret_wo when the resource is created and when this value changes, so change it to rotate the secret. The value is stored in state. Required with client_secret_wo.'
             default_scopes: '- (Optional) The scopes to be sent when asking for authorization. Defaults to user:full.'
             display_name: '- (Optional) Display name for the OpenShift v4 identity provider in the GUI.'
             enabled: '- (Optional) When true, users will be able to log in to this realm using this identity provider. Defaults to true.'
@@ -3270,7 +3334,7 @@ resources:
             client_id: '- (Required) The Client ID for this client, referenced in the URI during authentication and in issued tokens.'
             client_offline_session_idle_timeout: '- (Optional) Time a client session is allowed to be idle before it expires. Tokens are invalidated when a client session is expired. If not set it uses the standard SSO Session Idle value.'
             client_offline_session_max_lifespan: '- (Optional) Max time before a client session is expired. Tokens are invalidated when a client session is expired. If not set, it uses the standard SSO Session Max value.'
-            client_secret: '- (Optional) The secret for clients with an access_type of CONFIDENTIAL or BEARER-ONLY. This value is sensitive and should be treated with the same care as a password. If omitted, this will be generated by Keycloak.'
+            client_secret: '- (Optional) The secret for clients with an access_type of CONFIDENTIAL or BEARER-ONLY. This value is sensitive and should be treated with the same care as a password. If omitted, this will be generated by Keycloak; the provider then reads the current secret from Keycloak and never sends the value from state back, so secrets rotated outside Terraform (for example by a secret-rotation client policy) are preserved by unrelated updates.'
             client_secret_regenerate_when_changed: '- (Optional) Arbitrary map of values that, when changed, will trigger rotation of the secret. NOTE! Conflicts with client_secret, client_secret_wo and client_secret_wo_version attribute and can''t be used together'
             client_secret_wo: '- (Optional, Write-Only) The secret for clients with an access_type of CONFIDENTIAL or BEARER-ONLY. This is a write-only argument and Terraform does not store them in state or plan files. If omitted, this will fallback to use client_secret.'
             client_secret_wo_version: '- (Optional) Functions as a flag and/or trigger to indicate Terraform when to use the input value in client_secret_wo to execute a Create or Update operation. The value of this argument is stored in the state and plan files. Required when using client_secret_wo.'
@@ -5729,8 +5793,8 @@ resources:
             client_session_idle_timeout: '- (Optional) The amount of time a session can be idle before it expires. Users can override it for individual clients.'
             client_session_max_lifespan: '- (Optional) The maximum amount of time before a session expires regardless of activity. Users can override it for individual clients.'
             create_timeout: '- (Optional) The timeout value for creating a user''s public key credential in seconds. When set to 0, this timeout option is not adapted. Defaults to 0.'
-            default_default_client_scopes: '- (Optional) A list of default default client scopes to be used for client definitions. Defaults to [] or keycloak''s built-in default default client-scopes. Alternatively, manage both assignment sets with keycloak_client_scope_assignments and omit both scope-assignment fields from this realm resource.'
-            default_optional_client_scopes: '- (Optional) A list of default optional client scopes to be used for client definitions. Defaults to [] or keycloak''s built-in default optional client-scopes. Do not configure this field or default_default_client_scopes alongside a realm-level keycloak_client_scope_assignments resource; they manage the same assignments and will conflict.'
+            default_default_client_scopes: '- (Optional) Deprecated A list of default default client scopes to be used for client definitions. Defaults to [] or keycloak''s built-in default default client-scopes. Use keycloak_client_scope_assignments instead.'
+            default_optional_client_scopes: '- (Optional) Deprecated A list of default optional client scopes to be used for client definitions. Defaults to [] or keycloak''s built-in default optional client-scopes. Use keycloak_client_scope_assignments instead. Do not configure this field or default_default_client_scopes alongside a realm-level keycloak_client_scope_assignments resource; they manage the same assignments and will conflict.'
             default_signature_algorithm: '- (Optional) Default algorithm used to sign tokens for the realm.'
             direct_grant_flow: '- (Optional) The desired flow for direct access authentication. Defaults to direct grant.'
             discoverable_credential: '- (Optional) The extent to which the authenticator should create a client-side discoverable credential (resident key). Valid options are not specified, required, preferred, or discouraged. Defaults to not specified. Replaces and takes precedence over the deprecated require_resident_key attribute. Requires Keycloak 26.7 or higher.'
@@ -6591,7 +6655,7 @@ resources:
             default_action: '- (Optional) When true, the required action is set as the default action for new users. Defaults to false.'
             enabled: '- (Optional) When false, the required action is not enabled for new users. Defaults to false.'
             name: '- (Optional) The name of the required action to use in the UI.'
-            priority: '- (Optional) An integer to specify the running order of required actions with lower numbers meaning higher precedence.'
+            priority: '- (Optional) An integer to specify the running order of required actions with lower numbers meaning higher precedence. If not set, the required action keeps its current priority.'
             realm_id: '- (Required) The realm the required action exists in.'
         importStatements: []
     keycloak_role:
