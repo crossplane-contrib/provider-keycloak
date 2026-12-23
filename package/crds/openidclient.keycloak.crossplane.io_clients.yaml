@@ -3623,8 +3623,7 @@ spec:
                   clientSecretSecretRef:
                     description: The secret for clients with an access_type of CONFIDENTIAL
                       or BEARER-ONLY. This value is sensitive and should be treated
-                      with the same care as a password. If omitted, this will be generated
-                      by Keycloak.
+                      with the same care as a password.
                     properties:
                       key:
                         description: The key to select.
@@ -4188,8 +4187,7 @@ spec:
                   clientSecretSecretRef:
                     description: The secret for clients with an access_type of CONFIDENTIAL
                       or BEARER-ONLY. This value is sensitive and should be treated
-                      with the same care as a password. If omitted, this will be generated
-                      by Keycloak.
+                      with the same care as a password.
                     properties:
                       key:
                         description: The key to select.

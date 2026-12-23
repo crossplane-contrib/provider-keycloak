@@ -3058,7 +3058,21 @@ func (in *OidcOpenShiftV4IdentityProviderInitParameters) DeepCopyInto(out *OidcO
 		*out = new(string)
 		**out = **in
 	}
-	out.ClientSecretSecretRef = in.ClientSecretSecretRef
+	if in.ClientSecretSecretRef != nil {
+		in, out := &in.ClientSecretSecretRef, &out.ClientSecretSecretRef
+		*out = new(v2.SecretKeySelector)
+		**out = **in
+	}
+	if in.ClientSecretWoSecretRef != nil {
+		in, out := &in.ClientSecretWoSecretRef, &out.ClientSecretWoSecretRef
+		*out = new(v2.SecretKeySelector)
+		**out = **in
+	}
+	if in.ClientSecretWoVersion != nil {
+		in, out := &in.ClientSecretWoVersion, &out.ClientSecretWoVersion
+		*out = new(string)
+		**out = **in
+	}
 	if in.DefaultScopes != nil {
 		in, out := &in.DefaultScopes, &out.DefaultScopes
 		*out = new(string)
@@ -3277,6 +3291,11 @@ func (in *OidcOpenShiftV4IdentityProviderObservation) DeepCopyInto(out *OidcOpen
 		*out = new(string)
 		**out = **in
 	}
+	if in.ClientSecretWoVersion != nil {
+		in, out := &in.ClientSecretWoVersion, &out.ClientSecretWoVersion
+		*out = new(string)
+		**out = **in
+	}
 	if in.DefaultScopes != nil {
 		in, out := &in.DefaultScopes, &out.DefaultScopes
 		*out = new(string)
@@ -3433,7 +3452,21 @@ func (in *OidcOpenShiftV4IdentityProviderParameters) DeepCopyInto(out *OidcOpenS
 		*out = new(string)
 		**out = **in
 	}
-	out.ClientSecretSecretRef = in.ClientSecretSecretRef
+	if in.ClientSecretSecretRef != nil {
+		in, out := &in.ClientSecretSecretRef, &out.ClientSecretSecretRef
+		*out = new(v2.SecretKeySelector)
+		**out = **in
+	}
+	if in.ClientSecretWoSecretRef != nil {
+		in, out := &in.ClientSecretWoSecretRef, &out.ClientSecretWoSecretRef
+		*out = new(v2.SecretKeySelector)
+		**out = **in
+	}
+	if in.ClientSecretWoVersion != nil {
+		in, out := &in.ClientSecretWoVersion, &out.ClientSecretWoVersion
+		*out = new(string)
+		**out = **in
+	}
 	if in.DefaultScopes != nil {
 		in, out := &in.DefaultScopes, &out.DefaultScopes
 		*out = new(string)
