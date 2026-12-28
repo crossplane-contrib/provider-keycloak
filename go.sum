@@ -216,8 +216,8 @@ github.com/jhump/protoreflect v1.17.0 h1:qOEr613fac2lOuTgWN4tPAtLL7fUSbuJL5X5Xum
 github.com/jhump/protoreflect v1.17.0/go.mod h1:h9+vUUL38jiBzck8ck+6G/aeMX8Z4QUY/NiJPwPNi+8=
 github.com/json-iterator/go v1.1.12 h1:PV8peI4a0ysnczrg+LtxykD8LfKY9ML6u2jnxaEnrnM=
 github.com/json-iterator/go v1.1.12/go.mod h1:e30LSqwooZae/UwlEbR2852Gd8hjQvJoHmT4TnhNGBo=
-github.com/keycloak/terraform-provider-keycloak v0.0.0-20261223104513-0389b7ba85bf h1:QL/Q5QvYFOWx1CYCnjPlz6yueBIUTS9kkIDD6bZ0um4=
-github.com/keycloak/terraform-provider-keycloak v0.0.0-20261223104513-0389b7ba85bf/go.mod h1:EItSKN+C23Iy+m027oNGcsVTWA6Qw9oV8PnkcUvV6+E=
+github.com/keycloak/terraform-provider-keycloak v0.0.0-20261223141220-a1d3538af35d h1:NsbBvJ3UoOMwGxOG3Tpur8v1gJOE2+SLAtffrzKPv4s=
+github.com/keycloak/terraform-provider-keycloak v0.0.0-20261223141220-a1d3538af35d/go.mod h1:EItSKN+C23Iy+m027oNGcsVTWA6Qw9oV8PnkcUvV6+E=
 github.com/klauspost/compress v1.20.2 h1:v5tiZvm1KGLyg5d5oXdXe3lsSPrbEUiKoXGia//I7Qo=
 github.com/klauspost/compress v1.20.2/go.mod h1:LUdAzn7YLVvxLpc7y3V1m40wESHTgc1422pwwBSKYuI=
 github.com/kr/pretty v0.1.0/go.mod h1:dAy3ld7l9f0ibDNOQOHHMYYIIbhfbHSm3C4ZsoJORNo=
